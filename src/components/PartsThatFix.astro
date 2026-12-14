@@ -1,0 +1,31 @@
+---
+import { AMAZON_STATEMENT } from '../config/affiliates';
+import type { FixPart } from '../lib/partsThatFix';
+const { items } = Astro.props as { items: FixPart[] };
+const linked = items.some(p => p.href);
+const unlinked = items.some(p => !p.href);
+---
+<section class="card sec" id="parts-that-fix" aria-labelledby="ptf-h">
+<h2 id="ptf-h">Parts that fix this code</h2>
+{items.length > 0 ? <>
+<p>Named in the manufacturer document linked on this page. A button opens an Amazon search for that name. It does not confirm a fit. Check the part against your model.</p>
+<ul class="parts">{items.map(p => <li><span>{p.name}</span>{p.href && <a class="btn btn-o btn-sm" data-part-link data-part-name={p.name} rel="sponsored nofollow noopener" target="_blank" href={p.href} aria-label={`Search on Amazon: ${p.name} (sponsored link, opens in a new tab)`}>Search on Amazon</a>}</li>)}</ul>
+{unlinked && <p class="disc">A name with no search button is in that document. This page does not link a replacement for it.</p>}
+{linked && <p class="disc">{AMAZON_STATEMENT} <a href="/affiliate-disclosure/">Affiliate disclosure</a></p>}
+</> : <p>No sourced part is listed for this code. There is no part link, and no part number is guessed.</p>}
+</section>
+{linked && <script is:inline>
+(function () {
+  var root = document.getElementById('parts-that-fix');
+  if (!root) return;
+  root.addEventListener('click', function (ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest('a[data-part-link]') : null;
+    if (!el || typeof gtag !== 'function') return;
+    gtag('event', 'part_link_click', {
+      link_url: el.href,
+      item_name: el.getAttribute('data-part-name') || '',
+      page_path: location.pathname
+    });
+  });
+})();
+</script>}
